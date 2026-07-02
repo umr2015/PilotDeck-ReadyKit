@@ -1,0 +1,76 @@
+schemaVersion: 1
+
+agent:
+  model: openrouter/deepseek/deepseek-v4-flash
+
+model:
+  providers:
+    openrouter:
+      protocol: openai
+      url: https://openrouter.ai/api/v1
+      apiKey: replace-with-your-api-key
+      models:
+        deepseek/deepseek-v4-flash:
+          capabilities:
+            maxOutputTokens: 32768
+        qwen/qwen3-8b:
+          capabilities:
+            maxOutputTokens: 16384
+
+router:
+  scenarios:
+    default: openrouter/deepseek/deepseek-v4-flash
+  fallback:
+    default:
+      - openrouter/deepseek/deepseek-v4-flash
+  zeroUsageRetry:
+    enabled: true
+    maxAttempts: 2
+  tokenSaver:
+    enabled: true
+    judge: openrouter/qwen/qwen3-8b
+    defaultTier: medium
+    judgeTimeoutMs: 15000
+    tiers:
+      simple:
+        model: openrouter/qwen/qwen3-8b
+        description: Simple greetings, confirmations, single-step Q&A, trivial file writes, remembering rules
+      medium:
+        model: openrouter/qwen/qwen3-8b
+        description: Single tool call, short text generation, 1-2 file read/write, code generation
+      complex:
+        model: openrouter/deepseek/deepseek-v4-flash
+        description: Needs sub-agent orchestration, parallel workstreams, delegation to specialized agents
+      reasoning:
+        model: openrouter/deepseek/deepseek-v4-flash
+        description: Deep single-agent work, multi-file operations, data analysis, multi-step workflows, web research
+    rules:
+      - complex is only for tasks that need sub-agent orchestration or parallel delegation
+      - Multi-file operations and multi-step workflows without orchestration should be reasoning
+      - Simple file creation or single code generation is medium
+  autoOrchestrate:
+    enabled: true
+    triggerTiers:
+      - complex
+    slimSystemPrompt: true
+    allowedTools:
+      - agent
+      - read_file
+      - grep
+      - glob
+      - read_skill
+    subagentMaxTokens: 48000
+  stats:
+    enabled: true
+
+memory:
+  enabled: true
+  provider: edgeclaw
+  captureStrategy: full_session
+  includeAssistant: true
+
+alwaysOn:
+  enabled: false
+  trigger:
+    tickIntervalMinutes: 5
+

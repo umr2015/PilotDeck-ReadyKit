@@ -1,0 +1,21 @@
+FROM hf.co/openbmb/MiniCPM5-1B-GGUF:Q4_K_M
+
+TEMPLATE """<s>{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{- end }}{{- range .Messages }}{{- if eq .Role "user" }}<|im_start|>user
+{{ .Content }}<|im_end|>
+{{- else if eq .Role "assistant" }}<|im_start|>assistant
+{{ .Content }}<|im_end|>
+{{- end }}
+{{- end }}<|im_start|>assistant
+<think>
+
+</think>
+
+"""
+
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<s>"
+PARAMETER stop "</s>"
+PARAMETER temperature 0.7
+PARAMETER top_p 0.95

@@ -1,0 +1,27 @@
+services:
+  pilotdeck:
+    build:
+      context: ../..
+      args:
+        DEBIAN_MIRROR: ${PILOTDECK_DEBIAN_MIRROR:-http://mirrors.tuna.tsinghua.edu.cn/debian}
+        DEBIAN_SECURITY_MIRROR: ${PILOTDECK_DEBIAN_SECURITY_MIRROR:-http://mirrors.tuna.tsinghua.edu.cn/debian-security}
+    image: pilotdeck:readykit
+    ports:
+      - "${SERVER_PORT:-3001}:3001"
+    environment:
+      - NODE_ENV=production
+      - SERVER_PORT=3001
+      - PILOTDECK_MODEL=${PILOTDECK_MODEL:-openrouter/deepseek/deepseek-v4-flash}
+      - PILOTDECK_LIGHT_MODEL=${PILOTDECK_LIGHT_MODEL:-openrouter/qwen/qwen3-8b}
+      - PILOTDECK_API_URL=${PILOTDECK_API_URL:-https://openrouter.ai/api/v1}
+      - PILOTDECK_API_KEY=${PILOTDECK_API_KEY:-PLACEHOLDER_RUN_ONBOARDING_TO_REPLACE}
+      - PILOTDECK_LIGHT_API_URL=${PILOTDECK_LIGHT_API_URL:-}
+      - PILOTDECK_LIGHT_API_KEY=${PILOTDECK_LIGHT_API_KEY:-}
+      - PILOTDECK_PROXY=${PILOTDECK_PROXY:-}
+    volumes:
+      - pilotdeck-readykit-home:/root/.pilotdeck
+    restart: unless-stopped
+
+volumes:
+  pilotdeck-readykit-home:
+
